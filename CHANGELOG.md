@@ -2,6 +2,10 @@
 
 All notable changes to this module. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow [SemVer](https://semver.org/).
 
+## [0.2.1]
+
+- **Fix: the shop's styles changed Planar Soundboard's panel** while both modules were on. The two shared the class prefix `ps-`, and the shop's rules weren't limited to its own screen. The shop screen now uses its own prefix, `pshop-`, for classes, variables and animations. It looks the same as before. Own CSS or macros that point at `.ps-…` inside the shop need the new name.
+
 ## [0.2.0]
 
 - **Fix: the secret shelf's roll dialog opened behind the shop.** The shop screen now keeps itself under any window opened above it (the dnd5e roll dialog, a sheet) and comes back when it closes, so the player can actually make the roll.

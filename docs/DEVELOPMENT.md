@@ -27,7 +27,7 @@ scripts/
   page.mjs               the "Purchases" journal page (a Planar Codex note when the Codex is active)
   enrich.mjs             @Shop[Name], @Shop[Name | all], @Shop[Name | close] (GM buttons)
 data/default-pack.json   the shipped pack: type names and generic lines (en + el), one sample shop, no campaign content
-styles/store.css         .planar-store-screen (+ ps-type-*), .planar-store (console), a.pst-button
+styles/store.css         .planar-store-screen (+ pshop-type-*), .planar-store (console), a.pst-button
 lang/en.json el.json     interface strings (keys under PLANAR_STORE.*)
 tests/                   util (helpers), manifest + languages + content guard, link (main.mjs + stock, open, buy over the
                          socket, refusals, rollback, undo, secret shelf, leave, toolbar, page against stubbed globals), tools
@@ -125,7 +125,7 @@ Reload the browser (F5) after each change. Use a second (and third) browser logg
 ## Changing things
 
 - **New user-facing text:** add the key to `lang/en.json` and `lang/el.json`. The language test fails if they differ.
-- **A new shop type:** add it to `SHOP_TYPES` and `TYPE_CATEGORIES` (util.mjs), `TYPE_ICON` (constants.mjs), the shipped pack (name and lines in both languages) and its `ps-type-<id>` rules in the CSS.
+- **A new shop type:** add it to `SHOP_TYPES` and `TYPE_CATEGORIES` (util.mjs), `TYPE_ICON` (constants.mjs), the shipped pack (name and lines in both languages) and its `pshop-type-<id>` rules in the CSS.
 - **A new event effect:** add the key to `normalizeFx` (clean and clamp), `validateEvents` (the list of known keys), `describeFx` (the GM's line), and wherever it acts (`rowPrice`, `eventRows`, `checkBasket`, `onSecret`…); the banner chips are in `ShopScreen.eventHTML`. Test it in `util.test.mjs`.
 - **Data shape:** add fields freely (the `normalize*` functions set defaults); a change of meaning bumps `STATE_SCHEMA` with a migration.
 

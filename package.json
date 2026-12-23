@@ -1,6 +1,6 @@
 {
   "name": "planar-store",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Development tooling for the Planar Store Foundry VTT module (the module itself has no dependencies).",
   "type": "module",

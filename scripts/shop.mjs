@@ -97,7 +97,7 @@ export class ShopScreen {
     this.render();
     this.el.focus({ preventScroll: true });
     this.playSound();
-    requestAnimationFrame(() => this.el?.classList.add("ps-in"));
+    requestAnimationFrame(() => this.el?.classList.add("pshop-in"));
     return this;
   }
 
@@ -107,7 +107,7 @@ export class ShopScreen {
     this.el = null;
     this.unwatchWindows();
     if (ShopScreen.current === this) ShopScreen.current = null;
-    el.classList.add("ps-out");
+    el.classList.add("pshop-out");
     setTimeout(() => el.remove(), silent ? 250 : 500);
   }
 
@@ -180,7 +180,7 @@ export class ShopScreen {
     this.freshEvent = true;
     const line = pickLine((ev.bark ?? []).map(b => local(b)));
     if (line) this.bark = line;
-    setTimeout(() => { this.freshEvent = false; this.el?.querySelector(".ps-event")?.classList.remove("ps-event-new"); }, 3000);
+    setTimeout(() => { this.freshEvent = false; this.el?.querySelector(".pshop-event")?.classList.remove("pshop-event-new"); }, 3000);
   }
 
   /* ---------------- windows above the screen ---------------- */
@@ -228,17 +228,17 @@ export class ShopScreen {
   render() {
     const def = this.def;
     if (!this.el || !def) return;
-    const grid = this.el.querySelector(".ps-grid");
+    const grid = this.el.querySelector(".pshop-grid");
     const scroll = grid?.scrollTop ?? 0;
-    const ownerScroll = this.el.querySelector(".ps-owner-scroll")?.scrollTop ?? 0;
-    this.el.className = `planar-store-screen ps-type-${def.type}${this.preview ? " ps-preview" : ""}${this.el.classList.contains("ps-in") ? " ps-in" : ""}`;
+    const ownerScroll = this.el.querySelector(".pshop-owner-scroll")?.scrollTop ?? 0;
+    this.el.className = `planar-store-screen pshop-type-${def.type}${this.preview ? " pshop-preview" : ""}${this.el.classList.contains("pshop-in") ? " pshop-in" : ""}`;
     this.el.lang = language();
-    this.el.innerHTML = `<div class="ps-fx" aria-hidden="true"></div>
+    this.el.innerHTML = `<div class="pshop-fx" aria-hidden="true"></div>
       ${this.headHTML(def)}
-      <main class="ps-main">${this.ownerHTML(def)}${this.shelvesHTML(def)}${this.basketHTML(def)}</main>`;
-    const g = this.el.querySelector(".ps-grid");
+      <main class="pshop-main">${this.ownerHTML(def)}${this.shelvesHTML(def)}${this.basketHTML(def)}</main>`;
+    const g = this.el.querySelector(".pshop-grid");
     if (g) g.scrollTop = scroll;
-    const os = this.el.querySelector(".ps-owner-scroll");
+    const os = this.el.querySelector(".pshop-owner-scroll");
     if (os) os.scrollTop = ownerScroll;
     this.enrichDetail();
   }
@@ -246,16 +246,16 @@ export class ShopScreen {
   headHTML(def) {
     const type = typeInfo(def.type);
     const where = [type.name, local(def.place)].filter(Boolean).join(" · ");
-    return `<header class="ps-head">
-      ${def.img ? `<div class="ps-place" style="background-image:url('${esc(def.img)}')"></div>` : `<div class="ps-place ps-noimg"><i class="fa-solid ${TYPE_ICON[def.type]}"></i></div>`}
-      <div class="ps-heading">
-        <div class="ps-kind"><i class="fa-solid ${TYPE_ICON[def.type]}"></i> ${esc(where)}</div>
-        <h1 class="ps-name">${esc(local(def.name))}</h1>
-        ${def.flair ? `<p class="ps-flair">${esc(local(def.flair))}</p>` : ""}
-        ${def.description ? `<div class="ps-desc">${textToHTML(local(def.description))}</div>` : ""}
+    return `<header class="pshop-head">
+      ${def.img ? `<div class="pshop-place" style="background-image:url('${esc(def.img)}')"></div>` : `<div class="pshop-place pshop-noimg"><i class="fa-solid ${TYPE_ICON[def.type]}"></i></div>`}
+      <div class="pshop-heading">
+        <div class="pshop-kind"><i class="fa-solid ${TYPE_ICON[def.type]}"></i> ${esc(where)}</div>
+        <h1 class="pshop-name">${esc(local(def.name))}</h1>
+        ${def.flair ? `<p class="pshop-flair">${esc(local(def.flair))}</p>` : ""}
+        ${def.description ? `<div class="pshop-desc">${textToHTML(local(def.description))}</div>` : ""}
       </div>
-      <button type="button" class="ps-leave" data-act="leave"><i class="fa-solid fa-door-open"></i> ${esc(t("Screen.Leave"))}</button>
-      ${this.preview ? `<div class="ps-preview-tag">${esc(t("Screen.Preview", { hero: this.actor?.name ?? "?" }))}</div>` : ""}
+      <button type="button" class="pshop-leave" data-act="leave"><i class="fa-solid fa-door-open"></i> ${esc(t("Screen.Leave"))}</button>
+      ${this.preview ? `<div class="pshop-preview-tag">${esc(t("Screen.Preview", { hero: this.actor?.name ?? "?" }))}</div>` : ""}
     </header>`;
   }
 
@@ -267,29 +267,29 @@ export class ShopScreen {
     const st = this.secretState;
     let secret = "";
     if (hidden && this.actor) {
-      if (st === "open") secret = `<p class="ps-secret-ok"><i class="fa-solid fa-key"></i> ${esc(t("Screen.SecretOpen"))}</p>`;
-      else if (st === "locked") secret = `<p class="ps-secret-no"><i class="fa-solid fa-lock"></i> ${esc(t("Screen.SecretLocked"))}</p>`;
+      if (st === "open") secret = `<p class="pshop-secret-ok"><i class="fa-solid fa-key"></i> ${esc(t("Screen.SecretOpen"))}</p>`;
+      else if (st === "locked") secret = `<p class="pshop-secret-no"><i class="fa-solid fa-lock"></i> ${esc(t("Screen.SecretLocked"))}</p>`;
       else if (this.picking) {
-        secret = `<div class="ps-skills"><span>${esc(t("Screen.HowAsk"))}</span>${def.secret.skills.map(s =>
+        secret = `<div class="pshop-skills"><span>${esc(t("Screen.HowAsk"))}</span>${def.secret.skills.map(s =>
           `<button type="button" data-act="roll" data-skill="${esc(s)}"><i class="fa-solid fa-dice-d20"></i> ${esc(game.i18n?.localize?.(SKILL_LABEL(s)) ?? s)}</button>`).join("")}
-          <button type="button" class="ps-link" data-act="cancel-ask">${esc(t("Screen.Never"))}</button></div>`;
+          <button type="button" class="pshop-link" data-act="cancel-ask">${esc(t("Screen.Never"))}</button></div>`;
       } else {
         const label = local(def.secret.label) || t("Screen.Ask");
-        secret = `<button type="button" class="ps-ask" data-act="ask" ${this.busy ? "disabled" : ""}><i class="fa-solid fa-eye-low-vision"></i> <span>${esc(label)}</span></button>`;
+        secret = `<button type="button" class="pshop-ask" data-act="ask" ${this.busy ? "disabled" : ""}><i class="fa-solid fa-eye-low-vision"></i> <span>${esc(label)}</span></button>`;
       }
     }
     // The GM can right-click the portrait of a linked owner to open the NPC's own sheet.
     const sheet = game.user.isGM && o.actorUuid ? ` data-actor="${esc(o.actorUuid)}"` : "";
-    const en = o.nameEn && o.nameEn !== name ? `<div class="ps-owner-en">${esc(o.nameEn)}</div>` : "";
-    return `<aside class="ps-owner">
-      <div class="ps-owner-scroll">
-        ${o.img ? `<div class="ps-portrait"${sheet}><img src="${esc(o.img)}" alt=""></div>` : `<div class="ps-portrait ps-noimg"${sheet}><i class="fa-solid fa-user"></i></div>`}
-        ${has ? `<h2 class="ps-owner-name">${esc(name)}</h2>${en}` : ""}
-        ${o.role ? `<div class="ps-role">${esc(local(o.role))}</div>` : ""}
-        ${o.about ? `<div class="ps-about">${textToHTML(local(o.about))}</div>` : ""}
-        ${this.bark ? `<blockquote class="ps-bark">${esc(this.bark)}</blockquote>` : ""}
+    const en = o.nameEn && o.nameEn !== name ? `<div class="pshop-owner-en">${esc(o.nameEn)}</div>` : "";
+    return `<aside class="pshop-owner">
+      <div class="pshop-owner-scroll">
+        ${o.img ? `<div class="pshop-portrait"${sheet}><img src="${esc(o.img)}" alt=""></div>` : `<div class="pshop-portrait pshop-noimg"${sheet}><i class="fa-solid fa-user"></i></div>`}
+        ${has ? `<h2 class="pshop-owner-name">${esc(name)}</h2>${en}` : ""}
+        ${o.role ? `<div class="pshop-role">${esc(local(o.role))}</div>` : ""}
+        ${o.about ? `<div class="pshop-about">${textToHTML(local(o.about))}</div>` : ""}
+        ${this.bark ? `<blockquote class="pshop-bark">${esc(this.bark)}</blockquote>` : ""}
       </div>
-      ${secret ? `<div class="ps-secret">${secret}</div>` : ""}
+      ${secret ? `<div class="pshop-secret">${secret}</div>` : ""}
     </aside>`;
   }
 
@@ -298,19 +298,19 @@ export class ShopScreen {
     const ev = this.open?.event;
     if (!ev) return "";
     const fx = ev.fx ?? {};
-    const chip = (kind, text) => `<span class="ps-chip ps-chip-${kind}">${esc(text)}</span>`;
+    const chip = (kind, text) => `<span class="pshop-chip pshop-chip-${kind}">${esc(text)}</span>`;
     const chips = [];
     if (fx.priceFactor) chips.push(chip(fx.priceFactor < 1 ? "down" : "up", `${t("Screen.All")} ${fxPercent(fx.priceFactor)}`));
     for (const [c, f] of Object.entries(fx.categoryFactors ?? {})) chips.push(chip(f < 1 ? "down" : "up", `${t(`Category.${c}`)} ${fxPercent(f)}`));
     for (const c of fx.outOf ?? []) chips.push(chip("out", `${t(`Category.${c}`)} · ${t("Screen.SoldOut")}`));
     const title = local(ev.title);
     const text = local(ev.text);
-    return `<section class="ps-event${this.freshEvent ? " ps-event-new" : ""}" role="status">
-      <i class="fa-solid ${esc(ev.icon || "fa-bell")} ps-event-icon" aria-hidden="true"></i>
-      <div class="ps-event-body">
-        ${title ? `<h3 class="ps-event-title">${esc(title)}</h3>` : ""}
-        ${text ? `<div class="ps-event-text">${textToHTML(text)}</div>` : ""}
-        ${chips.length ? `<div class="ps-chips">${chips.join("")}</div>` : ""}
+    return `<section class="pshop-event${this.freshEvent ? " pshop-event-new" : ""}" role="status">
+      <i class="fa-solid ${esc(ev.icon || "fa-bell")} pshop-event-icon" aria-hidden="true"></i>
+      <div class="pshop-event-body">
+        ${title ? `<h3 class="pshop-event-title">${esc(title)}</h3>` : ""}
+        ${text ? `<div class="pshop-event-text">${textToHTML(text)}</div>` : ""}
+        ${chips.length ? `<div class="pshop-chips">${chips.join("")}</div>` : ""}
       </div>
     </section>`;
   }
@@ -318,12 +318,12 @@ export class ShopScreen {
   /** A price as it stands in this visit; when the event moved it, the usual price is struck through beside it. */
   priceHTML(r, def) {
     const now = rowPrice(r, def.priceMultiplier, this.fx);
-    if (now == null) return `<span class="ps-price">${esc(t("Screen.Priceless"))}</span>`;
+    if (now == null) return `<span class="pshop-price">${esc(t("Screen.Priceless"))}</span>`;
     const base = rowPrice(r, def.priceMultiplier);
     if (base != null && base !== now) {
-      return `<span class="ps-price ${now < base ? "ps-sale" : "ps-surge"}">${esc(priceText(now))}</span><s class="ps-was">${esc(priceText(base))}</s>`;
+      return `<span class="pshop-price ${now < base ? "pshop-sale" : "pshop-surge"}">${esc(priceText(now))}</span><s class="pshop-was">${esc(priceText(base))}</s>`;
     }
-    return `<span class="ps-price">${esc(priceText(now))}</span>`;
+    return `<span class="pshop-price">${esc(priceText(now))}</span>`;
   }
 
   shelvesHTML(def) {
@@ -334,18 +334,18 @@ export class ShopScreen {
     const hasSecret = stockOf(this.shopId).some(r => r.hidden);
     if (this.tab === "secret" && !secret.length) this.tab = "all";
     if (!["all", "secret", ...cats].includes(this.tab)) this.tab = "all";
-    const tab = (id, icon, label, extra = "") => `<button type="button" class="ps-tab ${this.tab === id ? "on" : ""} ${extra}" data-act="tab" data-tab="${id}"><i class="fa-solid ${icon}"></i> ${esc(label)}</button>`;
+    const tab = (id, icon, label, extra = "") => `<button type="button" class="pshop-tab ${this.tab === id ? "on" : ""} ${extra}" data-act="tab" data-tab="${id}"><i class="fa-solid ${icon}"></i> ${esc(label)}</button>`;
     const tabs = [tab("all", "fa-store", t("Screen.All")), ...cats.map(c => tab(c, CATEGORY_ICON[c], t(`Category.${c}`)))];
     if (hasSecret) {
-      tabs.push(secret.length ? tab("secret", "fa-key", t("Screen.SecretTab"), "ps-tab-secret")
-        : `<span class="ps-tab ps-tab-locked" title="${esc(t("Screen.SecretHint"))}"><i class="fa-solid fa-lock"></i></span>`);
+      tabs.push(secret.length ? tab("secret", "fa-key", t("Screen.SecretTab"), "pshop-tab-secret")
+        : `<span class="pshop-tab pshop-tab-locked" title="${esc(t("Screen.SecretHint"))}"><i class="fa-solid fa-lock"></i></span>`);
     }
     const shown = this.tab === "secret" ? secret : open.filter(r => this.tab === "all" || r.category === this.tab);
-    const cards = shown.length ? shown.map(r => this.cardHTML(r, def)).join("") : `<p class="ps-empty">${esc(t("Screen.Empty"))}</p>`;
-    return `<section class="ps-shelves">
+    const cards = shown.length ? shown.map(r => this.cardHTML(r, def)).join("") : `<p class="pshop-empty">${esc(t("Screen.Empty"))}</p>`;
+    return `<section class="pshop-shelves">
       ${this.eventHTML()}
-      <nav class="ps-tabs">${tabs.join("")}</nav>
-      <div class="ps-grid ${this.tab === "secret" ? "ps-grid-secret" : ""}">${cards}</div>
+      <nav class="pshop-tabs">${tabs.join("")}</nav>
+      <div class="pshop-grid ${this.tab === "secret" ? "pshop-grid-secret" : ""}">${cards}</div>
       ${this.detailHTML(def)}
     </section>`;
   }
@@ -355,15 +355,15 @@ export class ShopScreen {
     const out = r.qty != null && r.qty <= 0;
     const inBasket = this.basket.get(r.id) ?? 0;
     const stock = r.qty == null ? "∞" : `×${r.qty}`;
-    const rarity = r.rarity && r.rarity !== "common" ? ` ps-r-${esc(r.rarity)}` : "";
-    return `<article class="ps-card${out ? " ps-out" : ""}${r.hidden ? " ps-hidden" : ""}${this.selected === r.id ? " ps-sel" : ""}${rarity}" data-act="select" data-row="${esc(r.id)}">
-      <div class="ps-card-img"><img src="${esc(r.img)}" alt="" loading="lazy">${inBasket ? `<span class="ps-badge">${inBasket}</span>` : ""}</div>
-      <div class="ps-card-name" title="${esc(r.name)}">${esc(r.name)}${r.bundle > 1 ? ` <small>(${r.bundle})</small>` : ""}</div>
-      <div class="ps-card-foot">
-        <span class="ps-prices">${this.priceHTML(r, def)}</span>
-        <span class="ps-stock">${out ? esc(t("Screen.SoldOut")) : stock}</span>
+    const rarity = r.rarity && r.rarity !== "common" ? ` pshop-r-${esc(r.rarity)}` : "";
+    return `<article class="pshop-card${out ? " pshop-out" : ""}${r.hidden ? " pshop-hidden" : ""}${this.selected === r.id ? " pshop-sel" : ""}${rarity}" data-act="select" data-row="${esc(r.id)}">
+      <div class="pshop-card-img"><img src="${esc(r.img)}" alt="" loading="lazy">${inBasket ? `<span class="pshop-badge">${inBasket}</span>` : ""}</div>
+      <div class="pshop-card-name" title="${esc(r.name)}">${esc(r.name)}${r.bundle > 1 ? ` <small>(${r.bundle})</small>` : ""}</div>
+      <div class="pshop-card-foot">
+        <span class="pshop-prices">${this.priceHTML(r, def)}</span>
+        <span class="pshop-stock">${out ? esc(t("Screen.SoldOut")) : stock}</span>
       </div>
-      ${out || price == null ? "" : `<button type="button" class="ps-add" data-act="add" data-row="${esc(r.id)}" title="${esc(t("Screen.Add"))}" aria-label="${esc(t("Screen.Add"))}"><i class="fa-solid fa-plus"></i></button>`}
+      ${out || price == null ? "" : `<button type="button" class="pshop-add" data-act="add" data-row="${esc(r.id)}" title="${esc(t("Screen.Add"))}" aria-label="${esc(t("Screen.Add"))}"><i class="fa-solid fa-plus"></i></button>`}
     </article>`;
   }
 
@@ -372,20 +372,20 @@ export class ShopScreen {
     if (!r) return "";
     const price = rowPrice(r, def.priceMultiplier, this.fx);
     const out = r.qty != null && r.qty <= 0;
-    return `<div class="ps-detail">
-      <button type="button" class="ps-x" data-act="deselect" aria-label="${esc(t("Screen.CloseDetail"))}"><i class="fa-solid fa-xmark"></i></button>
+    return `<div class="pshop-detail">
+      <button type="button" class="pshop-x" data-act="deselect" aria-label="${esc(t("Screen.CloseDetail"))}"><i class="fa-solid fa-xmark"></i></button>
       <img src="${esc(r.img)}" alt="">
-      <div class="ps-detail-body">
+      <div class="pshop-detail-body">
         <h3>${esc(r.name)}${r.bundle > 1 ? ` <small>(${r.bundle})</small>` : ""}</h3>
-        <div class="ps-detail-meta">${esc(t(`Category.${r.category}`))}${r.rarity ? ` · ${esc(r.rarity)}` : ""} · ${price == null ? esc(t("Screen.Priceless")) : esc(priceText(price))} · ${r.qty == null ? "∞" : esc(t("Screen.Left", { n: r.qty }))}</div>
-        <div class="ps-detail-desc" data-desc="${esc(r.id)}"></div>
-        ${out || price == null ? "" : `<button type="button" class="ps-btn" data-act="add" data-row="${esc(r.id)}"><i class="fa-solid fa-basket-shopping"></i> ${esc(t("Screen.Add"))}</button>`}
+        <div class="pshop-detail-meta">${esc(t(`Category.${r.category}`))}${r.rarity ? ` · ${esc(r.rarity)}` : ""} · ${price == null ? esc(t("Screen.Priceless")) : esc(priceText(price))} · ${r.qty == null ? "∞" : esc(t("Screen.Left", { n: r.qty }))}</div>
+        <div class="pshop-detail-desc" data-desc="${esc(r.id)}"></div>
+        ${out || price == null ? "" : `<button type="button" class="pshop-btn" data-act="add" data-row="${esc(r.id)}"><i class="fa-solid fa-basket-shopping"></i> ${esc(t("Screen.Add"))}</button>`}
       </div>
     </div>`;
   }
 
   async enrichDetail() {
-    const box = this.el?.querySelector(".ps-detail-desc");
+    const box = this.el?.querySelector(".pshop-detail-desc");
     if (!box) return;
     const r = this.rows().find(x => x.id === box.dataset.desc);
     const raw = r?.desc || `<p><em>${esc(t("Screen.NoDesc"))}</em></p>`;
@@ -407,24 +407,24 @@ export class ShopScreen {
       const each = rowPrice(r, def.priceMultiplier, this.fx) ?? 0;
       const max = r.qty == null ? 99 : r.qty;
       return `<li>
-        <span class="ps-line-name">${esc(r.name)}${r.bundle > 1 ? ` <small>(${r.bundle})</small>` : ""}</span>
-        <span class="ps-qty">
+        <span class="pshop-line-name">${esc(r.name)}${r.bundle > 1 ? ` <small>(${r.bundle})</small>` : ""}</span>
+        <span class="pshop-qty">
           <button type="button" data-act="minus" data-row="${esc(r.id)}" aria-label="−"><i class="fa-solid fa-minus"></i></button>
           <span>${n}</span>
           <button type="button" data-act="plus" data-row="${esc(r.id)}" ${n >= max ? "disabled" : ""} aria-label="+"><i class="fa-solid fa-plus"></i></button>
         </span>
-        <span class="ps-line-price">${esc(priceText(each * n))}</span>
+        <span class="pshop-line-price">${esc(priceText(each * n))}</span>
       </li>`;
-    }).join("") : `<li class="ps-empty">${esc(t("Screen.BasketEmpty"))}</li>`;
-    const msg = this.message ? `<p class="ps-msg ps-msg-${this.message.kind}">${esc(this.message.text)}</p>` : "";
-    return `<aside class="ps-basket">
+    }).join("") : `<li class="pshop-empty">${esc(t("Screen.BasketEmpty"))}</li>`;
+    const msg = this.message ? `<p class="pshop-msg pshop-msg-${this.message.kind}">${esc(this.message.text)}</p>` : "";
+    return `<aside class="pshop-basket">
       <h2><i class="fa-solid fa-basket-shopping"></i> ${esc(t("Screen.Basket"))}</h2>
-      <ul class="ps-lines">${list}</ul>
-      <div class="ps-foot">
-        <div class="ps-total"><span>${esc(t("Screen.Total"))}</span><strong>${esc(priceText(total))}</strong></div>
-        <div class="ps-purse ${enough ? "" : "ps-short"}"><span>${esc(this.party ? t("Screen.PartyHas") : t("Screen.YouHave", { hero: this.actor?.name?.split(" ")[0] ?? "" }))}</span><strong>${esc(coinsText(purse))}</strong></div>
-        ${party ? `<label class="ps-party"><input type="checkbox" name="party" ${this.party ? "checked" : ""}> ${esc(t("Screen.PayParty"))}</label>` : ""}
-        <button type="button" class="ps-buy" data-act="buy" ${!lines.length || this.busy || !this.actor ? "disabled" : ""}>
+      <ul class="pshop-lines">${list}</ul>
+      <div class="pshop-foot">
+        <div class="pshop-total"><span>${esc(t("Screen.Total"))}</span><strong>${esc(priceText(total))}</strong></div>
+        <div class="pshop-purse ${enough ? "" : "pshop-short"}"><span>${esc(this.party ? t("Screen.PartyHas") : t("Screen.YouHave", { hero: this.actor?.name?.split(" ")[0] ?? "" }))}</span><strong>${esc(coinsText(purse))}</strong></div>
+        ${party ? `<label class="pshop-party"><input type="checkbox" name="party" ${this.party ? "checked" : ""}> ${esc(t("Screen.PayParty"))}</label>` : ""}
+        <button type="button" class="pshop-buy" data-act="buy" ${!lines.length || this.busy || !this.actor ? "disabled" : ""}>
           ${this.busy ? `<i class="fa-solid fa-spinner fa-spin"></i>` : `<i class="fa-solid fa-coins"></i>`} ${esc(t("Screen.Buy"))}</button>
         ${msg}
       </div>
@@ -440,14 +440,14 @@ export class ShopScreen {
   onContext(ev) {
     if (!game.user.isGM) return;
     // ...or the owner's portrait to open the NPC's sheet (when the owner is a linked actor).
-    const portrait = ev.target.closest?.(".ps-portrait[data-actor]");
+    const portrait = ev.target.closest?.(".pshop-portrait[data-actor]");
     if (portrait) {
       ev.preventDefault();
       fromUuid(portrait.dataset.actor).then(a => a?.sheet?.render({ force: true })).catch(() => null);
       return;
     }
     // The GM can right-click a card to open the item's sheet.
-    const card = ev.target.closest?.(".ps-card");
+    const card = ev.target.closest?.(".pshop-card");
     if (!card || !game.user.isGM) return;
     ev.preventDefault();
     const r = stockOf(this.shopId).find(x => x.id === card.dataset.row);
